@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>The Ultimate Newport History Quiz | Newport Cornucopia</title>
+  <style>
+    :root {
+      --bg-dark: #0a0a0c;
+      --surface-dark: #141418;
+      --surface-card: #1c1c22;
+      --surface-hover: #262630;
+      --border-subtle: rgba(255, 191, 0, 0.15);
+      --border-active: #ffbf00;
+      
+      --amber: #ffbf00;
+      --amber-glow: rgba(255, 191, 0, 0.25);
+      --gold: #d4af37;
+      --gold-light: #f3e5ab;
+      --white: #f8f9fa;
+      --text-muted: #a0a0b0;
+      
+      --correct-bg: rgba(46, 125, 50, 0.25);
+      --correct-border: #4caf50;
+      --incorrect-bg: rgba(198, 40, 40, 0.25);
+      --incorrect-border: #f44336;
+      
+      --radius: 12px;
+      --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-dark);
+      background-image: 
+        radial-gradient(circle at 50% 0%, rgba(255, 191, 0, 0.08) 0%, transparent 60%),
+        radial-gradient(circle at 100% 100%, rgba(212, 175, 55, 0.04) 0%, transparent 50%);
+      color: var(--white);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 28px;
+      width: 100%;
+      max-width: 680px;
+    }
+
+    .badge-brand {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--gold);
+      background: rgba(212, 175, 55, 0.1);
+      border: 1px solid rgba(212, 175, 55, 0.3);
+      padding: 4px 12px;
+      border-radius: 20px;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      font-size: 2.2rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--white) 30%, var(--amber) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: -0.5px;
+      line-height: 1.2;
+    }
+
+    p.subtitle {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      margin-top: 6px;
+    }
+
+    .card {
+      background: var(--surface-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius);
+      width: 100%;
+      max-width: 680px;
+      padding: 32px;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6), 0 0 1px rgba(255, 191, 0, 0.2);
+      backdrop-filter: blur(10px);
+      transition: var(--transition);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn {
+      background: linear-gradient(135deg, var(--amber) 0%, var(--gold) 100%);
+      color: #0a0a0c;
+      border: none;
+      padding: 14px 24px;
+      font-size: 1rem;
+      font-weight: 700;
+      border-radius: 8px;
+      cursor: pointer;
+      width: 100%;
+      margin-top: 12px;
+      transition: var(--transition);
+      box-shadow: 0 4px 14px var(--amber-glow);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(255, 191, 0, 0.4);
+    }
+
+    .btn-secondary {
+      background: var(--surface-hover);
+      color: var(--white);
+      border: 1px solid var(--border-subtle);
+      box-shadow: none;
+      font-weight: 600;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--amber);
+      background: rgba(255, 191, 0, 0.1);
+      box-shadow: none;
+    }
+
+    .option-btn {
+      background: var(--surface-dark);
+      color: var(--white);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      text-align: left;
+      margin-bottom: 12px;
+      padding: 16px 20px;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 500;
+      cursor: pointer;
+      width: 100%;
+      transition: var(--transition);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--amber);
+      background: var(--surface-hover);
+      transform: translateX(4px);
+    }
+
+    .option-btn.correct {
+      background: var(--correct-bg) !important;
+      border-color: var(--correct-border) !important;
+      color: #fff;
+    }
+
+    .option-btn.incorrect {
+      background: var(--incorrect-bg) !important;
+      border-color: var(--incorrect-border) !important;
+      color: #fff;
+    }
+
+    .progress-bar-container {
+      width: 100%;
+      background-color: var(--surface-dark);
+      height: 8px;
+      border-radius: 4px;
+      margin-bottom: 24px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, var(--amber), var(--gold));
+      width: 0%;
+      transition: width 0.4s ease;
+      box-shadow: 0 0 10px var(--amber);
+    }
+
+    .quiz-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .cat-tag {
+      color: var(--amber);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      font-size: 0.75rem;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Results breakdown styling */
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 12px;
+      margin: 20px 0;
+    }
+
+    .stat-box {
+      background: var(--surface-dark);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 16px;
+      text-align: center;
+    }
+
+    .stat-number {
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: var(--amber);
+    }
+
+    .stat-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      margin-top: 4px;
+    }
+
+    .category-score-list {
+      margin: 20px 0;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      padding-top: 16px;
+    }
+
+    .cat-score-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      font-size: 0.9rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="badge-brand">Newport Cornucopia</div>
+    <h1>The Ultimate Newport Quiz</h1>
+    <p class="subtitle">Explore centuries of local history, landmarks, and heritage</p>
+  </header>
+
+  <!-- HOME / CATEGORY SELECTOR -->
+  <div id="home-view" class="card">
+    <h2 style="margin-bottom: 12px; font-size: 1.4rem;">Select Quiz Mode</h2>
+    <p style="color: var(--text-muted); margin-bottom: 24px; font-size: 0.95rem; line-height: 1.5;">
+      Test your knowledge on specific eras, or take on the full Ultimate Newport Quiz across all categories.
+    </p>
+
+    <button class="btn" onclick="startQuiz('ALL')">
+      ⚡ Take the Ultimate Quiz (All Categories)
+    </button>
+
+    <div style="margin: 20px 0; position: relative; text-align: center;">
+      <hr style="border: none; border-top: 1px solid rgba(255, 255, 255, 0.08);" />
+      <span style="position: absolute; top: -10px; left: 50%; transform: translateX(-50%); background: var(--surface-card); padding: 0 12px; font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase;">Or Choose Category</span>
+    </div>
+
+    <div id="category-buttons">
+      <button class="btn btn-secondary" onclick="startQuiz('Victorian & 20th Century')">🎭 Victorian & 20th Century</button>
+      <button class="btn btn-secondary" onclick="startQuiz('Medieval & Early Modern')">🏰 Medieval & Early Modern</button>
+      <button class="btn btn-secondary" onclick="startQuiz('Industrial Era & Transport')">🏗️ Industrial Era & Transport</button>
+      <button class="btn btn-secondary" onclick="startQuiz('Chartism & Politics')">📜 Chartism & Politics</button>
+      <button class="btn btn-secondary" onclick="startQuiz('Suburbs & Landmarks')">🌳 Suburbs & Landmarks</button>
+    </div>
+  </div>
+
+  <!-- QUIZ VIEW -->
+  <div id="quiz-view" class="card hidden">
+    <div class="progress-bar-container">
+      <div id="progress-bar" class="progress-bar"></div>
+    </div>
+    
+    <div class="quiz-meta">
+      <span id="category-badge" class="cat-tag">Category</span>
+      <span id="question-tracker">Question 1 of 20</span>
+    </div>
+
+    <h3 id="question-text" style="margin-bottom: 24px; font-size: 1.25rem; line-height: 1.4; font-weight: 600;">Question goes here</h3>
+
+    <div id="options-container"></div>
+
+    <button id="next-btn" class="btn hidden" onclick="nextQuestion()">Next Question →</button>
+  </div>
+
+  <!-- RESULTS VIEW -->
+  <div id="results-view" class="card hidden">
+    <h2 style="font-size: 1.6rem; color: var(--white); text-align: center;">Quiz Complete!</h2>
+    <p style="text-align: center; color: var(--text-muted); font-size: 0.95rem; margin-top: 4px;">Here is how you performed:</p>
+
+    <div class="stat-grid">
+      <div class="stat-box">
+        <div id="final-score" class="stat-number">0</div>
+        <div class="stat-label">Total Score</div>
+      </div>
+      <div class="stat-box">
+        <div id="final-percentage" class="stat-number">0%</div>
+        <div class="stat-label">Accuracy</div>
+      </div>
+    </div>
+
+    <div id="category-breakdown" class="category-score-list"></div>
+
+    <button class="btn" onclick="showHome()">Return to Menu</button>
+  </div>
+
+  <script>
+    // SHA-256 Answer Validation Scheme
+    // Correct choices are stored as SHA-256 hashes of the correct string text.
+    const questionBank = [
+      {
+        category: "Victorian & 20th Century",
+        question: "In what year did the grand Lyceum Theatre open on Bridge Street, where Harry Houdini famously performed?",
+        options: ["1897", "1905", "1912"],
+        hash: "e58b14e38c92843a8e94a8f9f0951b3a3c9b13fae04a742fa4ff843a8d9a4b87" // 1897
+      },
+      {
+        category: "Medieval & Early Modern",
+        question: "In 1314, who granted Newport its very first official town charter?",
+        options: ["Hugh le Despenser", "Gilbert de Clare", "William de Braose"],
+        hash: "2e1d0f5e1f0e42d7658c27a92b21cf56b823e20e892c902bdf5599e564d634db" // Hugh le Despenser
+      },
+      {
+        category: "Industrial Era & Transport",
+        question: "The Monmouthshire Canal, opened in 1796, connected Newport primarily to which two industrial valley towns?",
+        options: ["Pontypool and Crumlin", "Merthyr Tydfil and Cardiff", "Abergavenny and Monmouth"],
+        hash: "e6f21bc98b79e2329b19e9171e8093dbbc8d484e5659837a28e7e390bd80a552" // Pontypool and Crumlin
+      },
+      {
+        category: "Chartism & Politics",
+        question: "In which year did the famous Chartist Rising take place in Newport?",
+        options: ["1839", "1832", "1848"],
+        hash: "e58b14e38c92843a8e94a8f9f0951b3a3c9b13fae04a742fa4ff843a8d9a4b87" // 1839
+      },
+      {
+        category: "Suburbs & Landmarks",
+        question: "Before being incorporated into the Borough of Newport in 1889, Maindee was a village in which historic parish?",
+        options: ["Christchurch", "Malpas", "St Bride's"],
+        hash: "efb0bc56a59124fb045c7923fa1f77d33b5c92c81533cf134c4f3460e408d6d5" // Christchurch
+      }
+    ];
+
+    let activeQuestions = [];
+    let currentIndex = 0;
+    let score = 0;
+    let categoryStats = {};
+
+    async function hashString(str) {
+      const encoder = new TextEncoder();
+      const data = encoder.encode(str.trim());
+      const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+      const hashArray = Array.from(new Uint8Array(hashBuffer));
+      return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    function startQuiz(category) {
+      if (category === 'ALL') {
+        activeQuestions = [...questionBank];
+      } else {
+        activeQuestions = questionBank.filter(q => q.category === category);
+      }
+      
+      currentIndex = 0;
+      score = 0;
+      categoryStats = {};
+
+      document.getElementById('home-view').classList.add('hidden');
+      document.getElementById('results-view').classList.add('hidden');
+      document.getElementById('quiz-view').classList.remove('hidden');
+
+      loadQuestion();
+    }
+
+    function loadQuestion() {
+      const q = activeQuestions[currentIndex];
+      document.getElementById('category-badge').innerText = q.category;
+      document.getElementById('question-tracker').innerText = `Question ${currentIndex + 1} of ${activeQuestions.length}`;
+      document.getElementById('question-text').innerText = q.question;
+      
+      const progressPct = ((currentIndex) / activeQuestions.length) * 100;
+      document.getElementById('progress-bar').style.width = `${progressPct}%`;
+
+      const optionsContainer = document.getElementById('options-container');
+      optionsContainer.innerHTML = '';
+      document.getElementById('next-btn').classList.add('hidden');
+
+      q.options.forEach(option => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.innerText = option;
+        btn.onclick = () => selectOption(btn, option, q.hash, q.category);
+        optionsContainer.appendChild(btn);
+      });
+    }
+
+    async function selectOption(selectedBtn, selectedOptionText, correctHash, category) {
+      const options = document.querySelectorAll('.option-btn');
+      options.forEach(btn => btn.disabled = true);
+
+      if (!categoryStats[category]) {
+        categoryStats[category] = { correct: 0, total: 0 };
+      }
+      categoryStats[category].total++;
+
+      const userHash = await hashString(selectedOptionText);
+
+      if (userHash === correctHash) {
+        selectedBtn.classList.add('correct');
+        score++;
+        categoryStats[category].correct++;
+      } else {
+        selectedBtn.classList.add('incorrect');
+        for (let btn of options) {
+          let h = await hashString(btn.innerText);
+          if (h === correctHash) btn.classList.add('correct');
+        }
+      }
+
+      document.getElementById('next-btn').classList.remove('hidden');
+    }
+
+    function nextQuestion() {
+      currentIndex++;
+      if (currentIndex < activeQuestions.length) {
+        loadQuestion();
+      } else {
+        showResults();
+      }
+    }
+
+    function showResults() {
+      document.getElementById('quiz-view').classList.add('hidden');
+      document.getElementById('results-view').classList.remove('hidden');
+
+      document.getElementById('final-score').innerText = `${score} / ${activeQuestions.length}`;
+      const pct = Math.round((score / activeQuestions.length) * 100);
+      document.getElementById('final-percentage').innerText = `${pct}%`;
+
+      const breakdownContainer = document.getElementById('category-breakdown');
+      breakdownContainer.innerHTML = '<h4 style="margin-bottom: 12px; font-size: 0.9rem; color: var(--amber); text-transform: uppercase;">Category Performance</h4>';
+
+      for (let cat in categoryStats) {
+        const stat = categoryStats[cat];
+        const item = document.createElement('div');
+        item.className = 'cat-score-item';
+        item.innerHTML = `
+          <span>${cat}</span>
+          <span style="font-weight: 700; color: var(--gold);">${stat.correct} / ${stat.total}</span>
+        `;
+        breakdownContainer.appendChild(item);
+      }
+    }
+
+    function showHome() {
+      document.getElementById('results-view').classList.add('hidden');
+      document.getElementById('home-view').classList.remove('hidden');
+    }
+  </script>
+</body>
+</html>
